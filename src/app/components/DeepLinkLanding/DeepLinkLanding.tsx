@@ -5,6 +5,7 @@ import Image from 'next/image';
 import QRCode from 'react-qr-code';
 import styles from './DeepLinkLanding.module.scss';
 import { assetUrl } from '../utils';
+import { webConfig } from '../utils/webConfig';
 import SocialMedia from '../SocialMedia';
 
 export type DeepLinkType = 'user' | 'restaurant' | 'teaser';
@@ -16,10 +17,6 @@ const TYPE_LABELS: Record<DeepLinkType, string> = {
 };
 
 const OPEN_APP_TIMEOUT_MS = 2000;
-
-const IOS_STORE_URL = 'https://apps.apple.com/app/id0000000000';
-const ANDROID_STORE_URL =
-  'https://play.google.com/store/apps/details?id=com.mappetizer.app';
 
 type Platform = 'ios' | 'android' | 'web';
 
@@ -35,10 +32,10 @@ const DeepLinkLanding: React.FC<DeepLinkLandingProps> = ({ type, id }) => {
 
   const label = TYPE_LABELS[type];
   const deepLink = useMemo(
-    () => `myapp://${type}/${encodeURIComponent(id)}`,
+    () => `${webConfig.appScheme}://${type}/${encodeURIComponent(id)}`,
     [type, id],
   );
-  const storeUrl = platform === 'ios' ? IOS_STORE_URL : ANDROID_STORE_URL;
+  const storeUrl = platform === 'ios' ? webConfig.iosStoreUrl : webConfig.androidStoreUrl;
   const isMobileDevice = platform !== 'web';
   const primaryHref = isMobileDevice && appMissing ? storeUrl : deepLink;
 
@@ -140,7 +137,7 @@ const DeepLinkLanding: React.FC<DeepLinkLandingProps> = ({ type, id }) => {
           <div className={styles.storeLinks}>
             <a
               className={styles.cta}
-              href={IOS_STORE_URL}
+              href={webConfig.iosStoreUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -148,7 +145,7 @@ const DeepLinkLanding: React.FC<DeepLinkLandingProps> = ({ type, id }) => {
             </a>
             <a
               className={styles.cta}
-              href={ANDROID_STORE_URL}
+              href={webConfig.androidStoreUrl}
               target="_blank"
               rel="noopener noreferrer"
             >

@@ -1,0 +1,514 @@
+$midnight: #101010;
+$cream: #f0eed5;
+$white: #ffffff;
+$lime: #d0f29b;
+$danger: #eb5e5e;
+$tab: #555453;
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: $white;
+}
+
+.shellLight {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: $white;
+  color: $midnight;
+}
+
+.getStarted {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 90px 24px 64px;
+  background: $midnight url('/images/claim-signup-bg.png') center / cover no-repeat;
+  text-align: center;
+}
+
+.getStartedOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba($midnight, 0.35);
+  pointer-events: none;
+}
+
+.getStartedLogo {
+  position: relative;
+  z-index: 1;
+  width: 216px;
+  height: auto;
+  margin-top: 48px;
+  filter: brightness(0) invert(1);
+}
+
+.restaurantHero {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 360px;
+}
+
+.restaurantAvatar,
+.restaurantAvatarEmpty {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  display: block;
+  object-fit: cover;
+  border: 3px solid rgba($lime, 0.55);
+}
+
+.restaurantAvatarEmpty {
+  background: rgba($white, 0.12);
+  border-style: dashed;
+}
+
+.restaurantTitle {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+
+.restaurantSubtitle {
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba($white, 0.9);
+}
+
+.getStartedActions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+}
+
+.btnSignUp,
+.btnLogin,
+.authPrimaryBtn {
+  border: none;
+  border-radius: 0;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+}
+
+.btnSignUp {
+  width: 200px;
+  padding: 16px 32px;
+  background: $cream;
+  color: $midnight;
+  font-size: 20px;
+}
+
+.btnLogin {
+  width: 200px;
+  padding: 12px 32px;
+  background: transparent;
+  color: $white;
+  font-size: 16px;
+}
+
+.landingQr {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: rgba($white, 0.85);
+  font-size: 13px;
+}
+
+.downloadBarDark,
+.downloadBarLight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+
+.downloadBarDark {
+  background: rgba($white, 0.08);
+  border-bottom: 1px solid rgba($white, 0.15);
+  position: relative;
+  z-index: 2;
+}
+
+.downloadBarLight {
+  background: $white;
+  border-bottom: 1px solid rgba($midnight, 0.08);
+  color: $midnight;
+}
+
+.storeActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.storeChip {
+  background: $lime;
+  color: $midnight;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: inherit;
+}
+
+.authScreen {
+  flex: 1;
+  background: $white;
+  color: $midnight;
+  display: flex;
+  flex-direction: column;
+}
+
+.authHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  min-height: 56px;
+}
+
+.authBack {
+  border: none;
+  background: transparent;
+  padding: 8px;
+  cursor: pointer;
+}
+
+.authHeaderSpacer {
+  width: 40px;
+}
+
+.stepRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.stepOn,
+.stepOff {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.stepOn {
+  background: $midnight;
+}
+
+.stepOff {
+  background: $tab;
+}
+
+.authMain {
+  flex: 1;
+  padding: 8px 16px 32px;
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.authTitle {
+  font-size: clamp(28px, 7vw, 40px);
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.05;
+  white-space: pre-line;
+  margin: 24px 0 16px;
+}
+
+.authCaption {
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.35;
+  margin-bottom: 32px;
+}
+
+.phoneShell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: $white;
+  border-radius: 12px;
+  padding: 4px 12px;
+  margin: 0 0 28px;
+  box-shadow: 0 2px 8px rgba($midnight, 0.08);
+  border: 1px solid rgba($midnight, 0.08);
+}
+
+.phoneCountry {
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  font-family: inherit;
+  max-width: 110px;
+}
+
+.phoneNumber {
+  flex: 1;
+  border: none;
+  font-size: 16px;
+  padding: 14px 8px;
+  font-family: inherit;
+  background: transparent;
+  color: $midnight;
+}
+
+.phoneNumber:focus,
+.phoneCountry:focus {
+  outline: none;
+}
+
+.otpRow {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin: 8px 0 20px;
+}
+
+.otpCell {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  border: 1px solid $midnight;
+  text-align: center;
+  font-size: 20px;
+  font-family: inherit;
+  color: $midnight;
+}
+
+.resendRow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+
+.resendBtn {
+  border: none;
+  border-radius: 35px;
+  background: $white;
+  box-shadow: 0 2px 4px rgba($midnight, 0.1);
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.authPrimaryBtn {
+  display: flex;
+  width: 200px;
+  justify-content: center;
+  align-self: center;
+  padding: 12px 24px;
+  background: $midnight;
+  color: $white;
+  font-size: 16px;
+  margin-top: 8px;
+}
+
+.authPrimaryBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.signupField,
+.dobField {
+  display: block;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid rgba($midnight, 0.15);
+  font-size: 16px;
+  font-family: inherit;
+  background: $white;
+  color: $midnight;
+}
+
+.dobField {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dobValue,
+.dobPlaceholder {
+  display: block;
+  padding: 16px 20px;
+  pointer-events: none;
+}
+
+.dobPlaceholder {
+  color: rgba($midnight, 0.55);
+}
+
+.dobInput {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.avatarPick {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 28px;
+  display: block;
+  cursor: pointer;
+}
+
+.avatarImage,
+.avatarEmpty {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid $midnight;
+  display: block;
+}
+
+.avatarEmpty {
+  background: $white;
+}
+
+.avatarEdit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: $midnight;
+  color: $white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.avatarInput {
+  display: none;
+}
+
+.fieldError {
+  color: $danger;
+  font-size: 13px;
+  text-align: center;
+  margin: 0 0 12px;
+}
+
+.blocked,
+.centered,
+.successCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.blockedTitle,
+.successTitle {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.blockedCopy,
+.successCopy {
+  line-height: 1.5;
+  color: rgba($white, 0.85);
+}
+
+.shellLight .blockedCopy,
+.successCopy {
+  color: #444;
+}
+
+.previewBanner {
+  background: rgba($lime, 0.2);
+  color: $white;
+  text-align: center;
+  padding: 8px 12px;
+  font-size: 12px;
+  position: relative;
+  z-index: 3;
+}
+
+.successStores {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.successStorePrimary,
+.successStoreSecondary {
+  width: 200px;
+  padding: 14px 24px;
+  border: none;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.successStorePrimary {
+  background: $cream;
+  color: $midnight;
+}
+
+.successStoreSecondary {
+  background: $midnight;
+  color: $white;
+}
+
+.qrBlock {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .downloadBarDark,
+  .downloadBarLight {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

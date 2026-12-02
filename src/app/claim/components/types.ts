@@ -1,0 +1,1 @@
+export type ClaimPlatform = 'ios' | 'android' | 'desktop';

@@ -6,6 +6,7 @@ import styles from './page.module.scss';
 import Footer from '../newsletter/beta-testers/Footer';
 import Image from 'next/image';
 import { assetUrl } from '../components/utils';
+import { webConfig } from '../components/utils/webConfig';
 import QRCode from 'react-qr-code';
 
 const DeepLinkClaimRestaurant: React.FC = () => {
@@ -20,9 +21,8 @@ const DeepLinkClaimRestaurant: React.FC = () => {
     () => `mappetizer://signup?claimId=${encodeURIComponent(claimId)}`,
     [claimId],
   );
-  const iosStoreUrl = 'https://apps.apple.com/app/id0000000000';
-  const androidStoreUrl =
-    'https://play.google.com/store/apps/details?id=com.mappetizer.app';
+  const iosStoreUrl = webConfig.iosStoreUrl;
+  const androidStoreUrl = webConfig.androidStoreUrl;
 
   useEffect(() => {
     const ua =

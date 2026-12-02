@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import ClaimInvite from './claim/[token]/ClaimInvite';
 import DeepLinkLanding, {
   type DeepLinkType,
 } from './components/DeepLinkLanding/DeepLinkLanding';
@@ -24,17 +25,31 @@ function parseDeepLinkPath(pathname: string): DeepLinkMatch | null {
   return { type, id };
 }
 
+function parseClaimToken(pathname: string): string | null {
+  const match = pathname.match(/^\/claim\/([^/]+)\/?$/);
+  if (!match) return null;
+  const token = decodeURIComponent(match[1] || '').trim();
+  return token || null;
+}
+
 export default function NotFound() {
   const [deepLink, setDeepLink] = useState<DeepLinkMatch | null>(null);
+  const [claimToken, setClaimToken] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setDeepLink(parseDeepLinkPath(window.location.pathname));
+    const pathname = window.location.pathname;
+    setDeepLink(parseDeepLinkPath(pathname));
+    setClaimToken(parseClaimToken(pathname));
     setReady(true);
   }, []);
 
   if (!ready) {
     return null;
+  }
+
+  if (claimToken) {
+    return <ClaimInvite token={claimToken} />;
   }
 
   if (deepLink) {

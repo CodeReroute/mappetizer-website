@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   description: 'Verify your phone and add your restaurant to mappetizer.',
 };
 
+export function generateStaticParams() {
+  return [{ token: 'preview' }];
+}
+
 type PageProps = {
   params: { token: string };
 };

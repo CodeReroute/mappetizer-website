@@ -5,6 +5,26 @@ import { ClaimApiError } from '@/app/claim/types';
 
 const apiBase = () => webConfig.apiUrl.replace(/\/$/, '');
 
+/** Simple POST (no CORS preflight) — API accepts urlencoded like JSON for login routes. */
+async function postForm(
+  path: string,
+  fields: Record<string, string>,
+  extraHeaders?: Record<string, string>,
+): Promise<Response> {
+  try {
+    return await fetch(`${apiBase()}${path}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        ...extraHeaders,
+      },
+      body: new URLSearchParams(fields),
+    });
+  } catch {
+    throw new Error(claimText.networkError);
+  }
+}
+
 type ErrorBody = {
   message?: string | string[];
   error?: string;
@@ -55,7 +75,12 @@ function parseAuthSession(data: {
 }
 
 export async function fetchInvitePreview(token: string): Promise<InvitePreview> {
-  const response = await fetch(`${apiBase()}/v1/restaurant/invites/${encodeURIComponent(token)}`);
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase()}/v1/restaurant/invites/${encodeURIComponent(token)}`);
+  } catch {
+    throw new Error(claimText.networkError);
+  }
   if (!response.ok) {
     const body = await readErrorBody(response);
     throwApiError(response, body, claimText.linkNotValid);
@@ -64,11 +89,7 @@ export async function fetchInvitePreview(token: string): Promise<InvitePreview> 
 }
 
 export async function sendLoginCode(input: string): Promise<void> {
-  const response = await fetch(`${apiBase()}/v1/user/login/password-less/generate-code`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ input }),
-  });
+  const response = await postForm('/v1/user/login/password-less/generate-code', { input });
   if (!response.ok) {
     const body = await readErrorBody(response);
     throwApiError(response, body, 'Could not send the code.');
@@ -79,10 +100,10 @@ export async function verifyLoginCode(
   input: string,
   code: string,
 ): Promise<{ kind: 'session'; session: AuthSession } | { kind: 'signup'; phoneNumber: string }> {
-  const response = await fetch(`${apiBase()}/v1/user/login/password-less/verify-code`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ input, code, fcmToken: 'web' }),
+  const response = await postForm('/v1/user/login/password-less/verify-code', {
+    input,
+    code,
+    fcmToken: 'web',
   });
 
   if (response.status === 422) {
@@ -113,7 +134,12 @@ export async function signupUser(fields: {
   form.append('dateOfBirth', fields.dateOfBirth);
   form.append('profilePicture', fields.profilePicture);
 
-  const response = await fetch(`${apiBase()}/v1/user/signup`, { method: 'POST', body: form });
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase()}/v1/user/signup`, { method: 'POST', body: form });
+  } catch {
+    throw new Error(claimText.networkError);
+  }
   if (!response.ok) {
     const body = await readErrorBody(response);
     throwApiError(response, body, 'Could not create account.');
@@ -124,14 +150,11 @@ export async function signupUser(fields: {
 }
 
 export async function redeemInvite(linkToken: string, authToken: string): Promise<RedeemResult> {
-  const response = await fetch(`${apiBase()}/v1/restaurant/invites/redeem`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      token: authToken,
-    },
-    body: JSON.stringify({ token: linkToken }),
-  });
+  const response = await postForm(
+    '/v1/restaurant/invites/redeem',
+    { token: linkToken },
+    { token: authToken },
+  );
   if (!response.ok) {
     const body = await readErrorBody(response);
     throwApiError(response, body, claimText.redeemFailed);
@@ -140,13 +163,9 @@ export async function redeemInvite(linkToken: string, authToken: string): Promis
 }
 
 export async function bindInvitePhone(token: string, phone: string): Promise<void> {
-  const response = await fetch(
-    `${apiBase()}/v1/restaurant/invites/${encodeURIComponent(token)}/bind-phone`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone }),
-    },
+  const response = await postForm(
+    `/v1/restaurant/invites/${encodeURIComponent(token)}/bind-phone`,
+    { phone },
   );
   if (!response.ok) {
     const body = await readErrorBody(response);

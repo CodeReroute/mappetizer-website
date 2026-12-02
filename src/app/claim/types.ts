@@ -28,7 +28,6 @@ export type ClaimStep =
   | 'landing'
   | 'auth'
   | 'signup'
-  | 'bindPhone'
   | 'success'
   | 'blocked';
 

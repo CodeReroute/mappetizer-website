@@ -46,4 +46,6 @@ export const claimText = {
   redeemNotFound: 'This invite could not be found.',
   codeInvalid: 'This code is invalid or no longer active.',
   tooManyRequests: 'Too many attempts. Please wait and try again.',
+  networkError:
+    'Could not reach the server. Check your connection and try again.',
 };

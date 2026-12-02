@@ -119,7 +119,13 @@ const ClaimInvite: React.FC<ClaimInviteProps> = ({ token }) => {
     };
   }, [token, previewMode]);
 
-  async function finishAfterAuth(session: AuthSession) {
+  async function bindVerifiedPhone(phone: string) {
+    if (previewMode) return;
+    await bindInvitePhone(token, phone);
+  }
+
+  async function finishAfterAuth(session: AuthSession, phone: string, bindPhone = true) {
+    if (bindPhone) await bindVerifiedPhone(phone);
     const name = preview?.restaurantName ?? '';
     const restaurantId = preview?.restaurantId ?? claimRestaurantId;
     if (
@@ -194,11 +200,13 @@ const ClaimInvite: React.FC<ClaimInviteProps> = ({ token }) => {
     try {
       const result = await verifyLoginCode(input, digits);
       if (result.kind === 'signup') {
-        setVerifiedPhone(result.phoneNumber);
+        const phoneNumber = result.phoneNumber;
+        setVerifiedPhone(phoneNumber);
+        await bindVerifiedPhone(phoneNumber);
         setStep('signup');
         return;
       }
-      await finishAfterAuth(result.session);
+      await finishAfterAuth(result.session, input);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'That code did not work.');
     } finally {
@@ -237,30 +245,9 @@ const ClaimInvite: React.FC<ClaimInviteProps> = ({ token }) => {
         dateOfBirth,
         profilePicture,
       });
-      await finishAfterAuth(session);
+      await finishAfterAuth(session, verifiedPhone, false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create account.');
-    } finally {
-      setPending(false);
-    }
-  }
-
-  async function onBindPhoneAndDownload() {
-    setError('');
-    if (!phoneValid(callingCode, phone)) {
-      setError(claimText.invalidPhone);
-      return;
-    }
-    if (previewMode) {
-      openStore();
-      return;
-    }
-    setPending(true);
-    try {
-      await bindInvitePhone(token, phoneInput());
-      openStore();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save phone number.');
     } finally {
       setPending(false);
     }
@@ -279,12 +266,11 @@ const ClaimInvite: React.FC<ClaimInviteProps> = ({ token }) => {
 
   function requestDownload() {
     setError('');
-    if (authToken || verifiedPhone) {
+    if (step === 'success' || authToken || verifiedPhone) {
       openStore();
       return;
     }
-    setCodeSent(false);
-    setStep('bindPhone');
+    startAuth();
   }
 
   const downloadBar = (
@@ -398,26 +384,6 @@ const ClaimInvite: React.FC<ClaimInviteProps> = ({ token }) => {
             setError('');
             if (codeSent) setCodeSent(false);
             else setStep('landing');
-          }}
-          pending={pending}
-          error={error}
-        />
-      ) : null}
-      {step === 'bindPhone' ? (
-        <ClaimLoginView
-          mode="bindPhone"
-          callingCode={callingCode}
-          phone={phone}
-          onCallingCode={setCallingCode}
-          onPhone={setPhone}
-          codeSent={false}
-          code=""
-          onCode={() => undefined}
-          onPrimary={onBindPhoneAndDownload}
-          onVerify={() => undefined}
-          onBack={() => {
-            setError('');
-            setStep('landing');
           }}
           pending={pending}
           error={error}

@@ -1,13 +1,14 @@
 export const claimText = {
   loading: 'Loading…',
   inviteCopy: 'Claim this restaurant with the phone number you will use in the app.',
-  signUp: 'Sign up',
-  login: 'Login',
+  getApp: 'Get the app',
   downloadBar: 'Download the app',
   appStore: 'App Store',
   googlePlay: 'Google Play',
-  successLine: (name: string) => `${name} is added to your account.`,
-  successSub: 'Download the app and log in with this phone number.',
+  handoffTitle: (name: string) => `Next, open mappetizer for ${name}.`,
+  handoffCopy:
+    'Sign in or create your profile in the app with the same phone number. This restaurant will be added to your account.',
+  openApp: 'Open app',
   scanQr: 'Scan to open this page on your phone',
   expiredTitle: 'This link has expired',
   usedTitle: 'This restaurant has already been claimed.',

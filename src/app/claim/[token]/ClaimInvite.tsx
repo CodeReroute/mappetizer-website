@@ -3,22 +3,15 @@
 import Image from 'next/image';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ClaimQrCode } from '@/app/claim/components/ClaimQrCode';
-import {
-  bindInvitePhone,
-  fetchInvitePreview,
-  redeemInvite,
-  sendLoginCode,
-  signupUser,
-  verifyLoginCode,
-} from '@/app/claim/claimApi';
+import { bindInvitePhone, fetchInvitePreview } from '@/app/claim/claimApi';
 import { ClaimDownloadBar } from '@/app/claim/components/ClaimDownloadBar';
 import { ClaimLandingView } from '@/app/claim/components/ClaimLandingView';
 import { ClaimLoginView } from '@/app/claim/components/ClaimLoginView';
-import { ClaimSignupView } from '@/app/claim/components/ClaimSignupView';
 import type { ClaimPlatform } from '@/app/claim/components/types';
 import { demoInvitePreview, isClaimPreviewToken } from '@/app/claim/preview';
-import { claimRequestHref, isRestaurantAttached } from '@/app/claim/inviteFlow';
-import type { AuthSession, ClaimStep, InvitePreview } from '@/app/claim/types';
+import { claimRequestHref } from '@/app/claim/inviteFlow';
+import { tryOpenClaimApp } from '@/app/claim/openClaimApp';
+import type { ClaimStep, InvitePreview } from '@/app/claim/types';
 import { ClaimApiError } from '@/app/claim/types';
 import { claimText } from '@/app/claim/text';
 import { assetUrl } from '@/app/components/utils';
@@ -52,19 +45,9 @@ const ClaimInvite: React.FC<ClaimInviteProps> = ({ token }) => {
   const [preview, setPreview] = useState<InvitePreview | null>(null);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
-  const [codeSent, setCodeSent] = useState(false);
-  const [restaurantName, setRestaurantName] = useState('');
   const [claimRestaurantId, setClaimRestaurantId] = useState<string | undefined>();
-  const [authToken, setAuthToken] = useState('');
-  const [verifiedPhone, setVerifiedPhone] = useState('');
   const [callingCode, setCallingCode] = useState('1');
   const [phone, setPhone] = useState('');
-  const [code, setCode] = useState('');
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [dateOfBirth, setDateOfBirth] = useState('');
-  const [profilePicture, setProfilePicture] = useState<File | null>(null);
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const platform = useMemo(() => devicePlatform(), []);
 
   const phoneInput = useCallback(
@@ -76,16 +59,6 @@ const ClaimInvite: React.FC<ClaimInviteProps> = ({ token }) => {
     if (typeof window === 'undefined') return '';
     return window.location.href;
   }, []);
-
-  useEffect(() => {
-    if (!profilePicture) {
-      setPhotoUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(profilePicture);
-    setPhotoUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [profilePicture]);
 
   useEffect(() => {
     if (previewMode) {
@@ -119,158 +92,57 @@ const ClaimInvite: React.FC<ClaimInviteProps> = ({ token }) => {
     };
   }, [token, previewMode]);
 
-  async function bindVerifiedPhone(phone: string) {
-    if (previewMode) return;
-    await bindInvitePhone(token, phone);
+  function openStore(target: 'ios' | 'android' = platform === 'ios' ? 'ios' : 'android') {
+    window.location.href = target === 'ios' ? webConfig.iosStoreUrl : webConfig.androidStoreUrl;
   }
 
-  async function finishAfterAuth(session: AuthSession, phone: string, bindPhone = true) {
-    if (bindPhone) await bindVerifiedPhone(phone);
-    const name = preview?.restaurantName ?? '';
-    const restaurantId = preview?.restaurantId ?? claimRestaurantId;
-    if (
-      isRestaurantAttached(session.attachedRestaurants, name, restaurantId)
-    ) {
-      const attached = session.attachedRestaurants?.find(
-        row =>
-          (restaurantId && row.restaurantId === restaurantId) ||
-          row.restaurantName.trim().toLowerCase() === name.trim().toLowerCase(),
-      );
-      setRestaurantName(attached?.restaurantName ?? (name || 'Restaurant'));
-      setAuthToken(session.token);
-      setStep('success');
-      return;
-    }
-    await completeRedeem(session.token);
+  function goToBindPhone() {
+    setError('');
+    setStep('bindPhone');
   }
 
-  async function completeRedeem(sessionToken: string) {
+  function continueToAppOrStore() {
     if (previewMode) {
-      setRestaurantName(preview?.restaurantName ?? 'Restaurant');
-      setAuthToken(sessionToken);
-      setStep('success');
+      setStep('handoff');
       return;
     }
-    const redeemed = await redeemInvite(token, sessionToken);
-    setRestaurantName(redeemed.restaurantName);
-    setAuthToken(redeemed.token ?? sessionToken);
-    setStep('success');
+    if (platform === 'desktop') {
+      setStep('handoff');
+      return;
+    }
+    tryOpenClaimApp(token, () => openStore());
+    setStep('handoff');
   }
 
-  async function onSendCode() {
+  async function onBindPhone() {
     setError('');
     if (!phoneValid(callingCode, phone)) {
       setError(claimText.invalidPhone);
       return;
     }
     if (previewMode) {
-      setCodeSent(true);
+      continueToAppOrStore();
       return;
     }
     setPending(true);
     try {
-      await sendLoginCode(phoneInput());
-      setCodeSent(true);
-      setCode('');
+      await bindInvitePhone(token, phoneInput());
+      continueToAppOrStore();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send the code.');
+      setError(err instanceof Error ? err.message : 'Could not save phone number.');
     } finally {
       setPending(false);
     }
-  }
-
-  async function onVerifyCode(otp = code) {
-    setError('');
-    const digits = otp.replace(/\D/g, '');
-    if (digits.length < 4) {
-      setError(claimText.enterCode);
-      return;
-    }
-    const input = phoneInput();
-    if (previewMode) {
-      if (digits === '0000') {
-        setVerifiedPhone(input);
-        setStep('signup');
-        return;
-      }
-      await completeRedeem('preview-session');
-      return;
-    }
-    setPending(true);
-    try {
-      const result = await verifyLoginCode(input, digits);
-      if (result.kind === 'signup') {
-        const phoneNumber = result.phoneNumber;
-        setVerifiedPhone(phoneNumber);
-        await bindVerifiedPhone(phoneNumber);
-        setStep('signup');
-        return;
-      }
-      await finishAfterAuth(result.session, input);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'That code did not work.');
-    } finally {
-      setPending(false);
-    }
-  }
-
-  async function onSignup() {
-    setError('');
-    if (!verifiedPhone && !previewMode) {
-      setError(claimText.verifyPhoneFirst);
-      return;
-    }
-    if (firstName.trim().length < 3 || lastName.trim().length < 3) {
-      setError(claimText.nameMin);
-      return;
-    }
-    if (!dateOfBirth) {
-      setError(claimText.dobRequired);
-      return;
-    }
-    if (!profilePicture) {
-      setError(claimText.photoRequired);
-      return;
-    }
-    if (previewMode) {
-      await completeRedeem('preview-session');
-      return;
-    }
-    setPending(true);
-    try {
-      const session = await signupUser({
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        phoneNumber: verifiedPhone,
-        dateOfBirth,
-        profilePicture,
-      });
-      await finishAfterAuth(session, verifiedPhone, false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not create account.');
-    } finally {
-      setPending(false);
-    }
-  }
-
-  function openStore(target: 'ios' | 'android' = platform === 'ios' ? 'ios' : 'android') {
-    window.location.href = target === 'ios' ? webConfig.iosStoreUrl : webConfig.androidStoreUrl;
-  }
-
-  function startAuth() {
-    setError('');
-    setCode('');
-    setCodeSent(false);
-    setStep('auth');
   }
 
   function requestDownload() {
     setError('');
-    if (step === 'success' || authToken || verifiedPhone) {
-      openStore();
+    if (step === 'handoff') {
+      if (platform === 'desktop') openStore();
+      else tryOpenClaimApp(token, () => openStore());
       return;
     }
-    startAuth();
+    goToBindPhone();
   }
 
   const downloadBar = (
@@ -325,16 +197,31 @@ const ClaimInvite: React.FC<ClaimInviteProps> = ({ token }) => {
     );
   }
 
-  if (step === 'success' && preview) {
+  if (step === 'handoff' && preview) {
     return (
       <div className={styles.shellLight}>
         {downloadBar}
         <div className={styles.successCard}>
           <Image src={assetUrl('/images/logo.png')} alt="Mappetizer" width={180} height={40} />
-          <h1 className={styles.successTitle}>{claimText.successLine(restaurantName)}</h1>
-          <p className={styles.successCopy}>{claimText.successSub}</p>
+          <h1 className={styles.successTitle}>{claimText.handoffTitle(preview.restaurantName)}</h1>
+          <p className={styles.successCopy}>{claimText.handoffCopy}</p>
           <div className={styles.successStores}>
-            <button type="button" className={styles.successStorePrimary} onClick={() => openStore('ios')}>
+            {platform !== 'desktop' ? (
+              <button
+                type="button"
+                className={styles.successStorePrimary}
+                onClick={() => tryOpenClaimApp(token, () => openStore())}
+              >
+                {claimText.openApp}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className={
+                platform === 'desktop' ? styles.successStorePrimary : styles.successStoreSecondary
+              }
+              onClick={() => openStore('ios')}
+            >
               {claimText.appStore}
             </button>
             <button type="button" className={styles.successStoreSecondary} onClick={() => openStore('android')}>
@@ -361,49 +248,24 @@ const ClaimInvite: React.FC<ClaimInviteProps> = ({ token }) => {
           preview={preview}
           platform={platform}
           claimUrl={claimUrl}
-          onAuth={startAuth}
+          onContinue={goToBindPhone}
         />
       ) : null}
-      {step === 'auth' ? (
+      {step === 'bindPhone' ? (
         <ClaimLoginView
-          mode="auth"
+          mode="bindPhone"
           callingCode={callingCode}
           phone={phone}
           onCallingCode={setCallingCode}
-          onPhone={value => {
-            setPhone(value);
-            if (codeSent) setCodeSent(false);
-          }}
-          codeSent={codeSent}
-          code={code}
-          onCode={setCode}
-          onPrimary={() => (codeSent ? void onVerifyCode() : void onSendCode())}
-          onResend={onSendCode}
-          onVerify={onVerifyCode}
+          onPhone={setPhone}
+          codeSent={false}
+          code=""
+          onCode={() => undefined}
+          onPrimary={onBindPhone}
+          onVerify={() => undefined}
           onBack={() => {
             setError('');
-            if (codeSent) setCodeSent(false);
-            else setStep('landing');
-          }}
-          pending={pending}
-          error={error}
-        />
-      ) : null}
-      {step === 'signup' ? (
-        <ClaimSignupView
-          firstName={firstName}
-          lastName={lastName}
-          dateOfBirth={dateOfBirth}
-          photoUrl={photoUrl}
-          onFirstName={setFirstName}
-          onLastName={setLastName}
-          onDateOfBirth={setDateOfBirth}
-          onPhoto={setProfilePicture}
-          onSave={onSignup}
-          onBack={() => {
-            setError('');
-            setStep('auth');
-            setCodeSent(true);
+            setStep('landing');
           }}
           pending={pending}
           error={error}

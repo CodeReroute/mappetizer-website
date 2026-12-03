@@ -26,9 +26,8 @@ export type RedeemResult = {
 export type ClaimStep =
   | 'loading'
   | 'landing'
-  | 'auth'
-  | 'signup'
-  | 'success'
+  | 'bindPhone'
+  | 'handoff'
   | 'blocked';
 
 export class ClaimApiError extends Error {

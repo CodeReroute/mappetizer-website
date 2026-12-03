@@ -11,14 +11,14 @@ type ClaimLandingViewProps = {
   preview: InvitePreview;
   platform: ClaimPlatform;
   claimUrl: string;
-  onAuth: () => void;
+  onContinue: () => void;
 };
 
 export const ClaimLandingView: React.FC<ClaimLandingViewProps> = ({
   preview,
   platform,
   claimUrl,
-  onAuth,
+  onContinue,
 }) => (
   <div className={styles.getStarted}>
     <div className={styles.getStartedOverlay} />
@@ -41,11 +41,8 @@ export const ClaimLandingView: React.FC<ClaimLandingViewProps> = ({
       <p className={styles.restaurantSubtitle}>{claimText.inviteCopy}</p>
     </section>
     <div className={styles.getStartedActions}>
-      <button type="button" className={styles.btnSignUp} onClick={onAuth}>
-        {claimText.signUp}
-      </button>
-      <button type="button" className={styles.btnLogin} onClick={onAuth}>
-        {claimText.login}
+      <button type="button" className={styles.btnSignUp} onClick={onContinue}>
+        {claimText.getApp}
       </button>
     </div>
     {platform === 'desktop' && claimUrl ? (
